@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fused Event IDs and Field Sparsity in a Toy Action Log</title>
+<style>
+body{font:17px/1.55 Georgia,serif;max-width:760px;margin:2.2rem auto;padding:0 1rem;color:#111}
+h1{font-size:1.7rem;margin-bottom:.2rem}h2{font-size:1.15rem;margin-top:2rem;border-bottom:1px solid #ccc}
+table{border-collapse:collapse}td{border:1px solid #bbb;padding:.25rem .6rem;font:15px ui-monospace,Menlo,monospace}
+img,video{max-width:100%;height:auto}.note{background:#f4f4f4;padding:.7rem 1rem;border-left:4px solid #999}
+a{color:#0b4f9c}footer{margin-top:2.5rem;color:#555;font-size:.9rem}
+</style></head><body>
+<h1>Fused Event IDs and Field Sparsity in a Toy Action Log</h1>
+<p>On synthetic multi-field action sequences, fusing more fields into one event ID first helps and then hurts simple count models, because irrelevant fields make most fused IDs unseen, while the single driving field stays easy to find.</p>
+<p class="note">A small toy illustration on synthetic data. Inspired by Pang et al., SAGA: Structure-Attended Generative Action Embedding Model that encodes Multi-Surface User Action Sequences (arXiv:2608.15429).
+It is not a reproduction of that paper and does not use its data or results.</p>
+<h2>What the demo does</h2><p>A toy generator makes user action sequences with seven fields per event (product, interaction, surface, and four noise fields). The next product depends only on the current surface. The script fuses the first K fields into one event ID (K = 1 to 7) and fits a smoothed count model of the next product given that ID, at two training sizes. It reports held-out negative log likelihood, the share of test IDs never seen in training, a no-context reference, the true generator floor, and a per-field breakdown of how much each single field lowers the loss. Everything runs on CPU in a few seconds with fixed seeds and writes results/results.json and results/figure.png.</p>
+<h2>What it showed (synthetic data, one toy setup)</h2>
+<table><tr><td>Training pairs, small set (count)</td><td>4750</td></tr><tr><td>Training pairs, large set (count)</td><td>47500</td></tr><tr><td>True generator floor NLL (nats)</td><td>1.8888</td></tr><tr><td>No-context reference NLL (nats)</td><td>2.4605</td></tr><tr><td>Fused ID of first 3 fields, small set NLL (nats)</td><td>2.0947</td></tr><tr><td>Fused ID of all 7 fields, small set NLL (nats)</td><td>2.4643</td></tr><tr><td>Fused ID of all 7 fields, large set NLL (nats)</td><td>2.4527</td></tr><tr><td>Unseen test IDs, all 7 fields, small set (fraction)</td><td>0.8958</td></tr><tr><td>Unseen test IDs, all 7 fields, large set (fraction)</td><td>0.3788</td></tr><tr><td>Surface field alone, small set NLL (nats)</td><td>1.8963</td></tr><tr><td>Single field that lowers NLL the most</td><td>surface</td></tr><tr><td>NLL drop from top field vs no context (nats)</td><td>0.5642</td></tr></table>
+<ul><li>With 250 training users, fusing the first three fields (product, interaction, surface) into one ID gave a held-out NLL of 2.095 nats, compared with 2.460 for no context and a true generator floor of 1.889.</li><li>At that size, fusing all seven fields left 90% of test IDs unseen in training, and NLL rose to 2.464 nats, about the same as using no context at all.</li><li>With 2500 training users, the three-field ID reached 1.923 nats and the unseen share for all seven fields fell to 38%, but the seven-field NLL was still 2.453 nats.</li><li>Looking at one field at a time, the surface field alone lowered NLL by 0.5642 nats and the product field by 0.0781. The four noise fields each changed it slightly in the wrong direction (between -0.0068 and -0.0020).</li></ul>
+<p><img src="figure.png" alt="Figure from the demo run (synthetic data)"></p>
+
+<h2>Limits</h2><ul><li>This is a toy illustration on synthetic data the code generates. It is not the researcher&#x27;s data and says nothing about real action logs.</li><li>Each setting was run once with fixed seeds, so there is no measure of run-to-run variation.</li><li>The model is a simple smoothed count model. It is not a test of the paper&#x27;s method or a comparison with any number in the paper.</li></ul>
+<h2>A small project we could try</h2>
+<p><strong>When Do Per-Field Event Tokens Matter? A Controlled Synthetic Study</strong>. In multi-field action sequences, how do the number of fields, their cardinalities, and the kind of dependency (same-field or cross-field) change the gap between fused and per-field tokenization for a small causal transformer, and can field-level attention point to the planted driving field?</p>
+<ol><li>Week 1: extend the toy generator with tunable same-field and cross-field dependencies, field cardinalities, noise fields and training size.</li><li>Week 2: train small causal transformers on fused and per-field tokens, recording held-out next-field loss across the grid.</li><li>Week 3: check whether field-level attention weights identify the planted driving field, and map where that breaks down.</li><li>Week 4: repeat the main comparison on one public multi-field interaction log and write a short note with all code.</li></ol>
+<p><a href="proposal.pdf">Proposal as a one-page PDF</a></p>
+<h2>Code</h2><p><a href="https://github.com/aarushkandukoori/fused-event-id-sparsity-toy-5429">https://github.com/aarushkandukoori/fused-event-id-sparsity-toy-5429</a> (MIT license). Run it with
+<code>python3 src/run_demo.py</code>.</p>
+<footer>Made by Aarush Kandukoori, Carnegie Mellon University. Contact: akanduko@andrew.cmu.edu</footer>
+</body></html>

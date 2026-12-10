@@ -1,0 +1,14 @@
+{
+  "train_pairs_small": 4750,
+  "train_pairs_large": 47500,
+  "nll_floor": 1.8888,
+  "nll_unigram": 2.4605,
+  "nll_fused_k3_small": 2.0947,
+  "nll_fused_k7_small": 2.4643,
+  "nll_fused_k7_large": 2.4527,
+  "unseen_k7_small": 0.8958,
+  "unseen_k7_large": 0.3788,
+  "nll_surface_small": 1.8963,
+  "top_field": "surface",
+  "top_field_gain": 0.5642
+}
